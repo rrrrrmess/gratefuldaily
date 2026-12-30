@@ -474,7 +474,11 @@ function renderCalendar() {
     const has = isRecordContent(state.days.get(cell.date));
     if (has) btn.append(el('span', 'dot'));
     btn.setAttribute('aria-label', `${cell.date} 星期${weekdayOf(cell.date)}${has ? '，有紀錄' : ''}`);
-    btn.addEventListener('click', () => openDayEditor(cell.date, true));
+    btn.addEventListener('click', () => {
+      // 再點一次已開啟的日期就收起編輯區，避免與下方歷史紀錄重複
+      if (state.selectedDate === cell.date) closePastEditor();
+      else openDayEditor(cell.date, true);
+    });
     grid.append(btn);
   }
 }
