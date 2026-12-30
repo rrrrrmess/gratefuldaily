@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3ead9">
+<meta name="description" content="微小慶祝的小事 — 感謝日記。記錄每天值得感謝的小事，資料只存在你的手機裡。">
+<title>微小慶祝的小事｜感謝日記</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="感謝日記">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+  <section id="today-section" aria-label="今日感謝"></section>
+
+  <section class="panel" aria-label="搜尋">
+    <h2 class="panel-title">搜尋以前寫的</h2>
+    <div class="search-row">
+      <label class="sr-only" for="search-input">關鍵字</label>
+      <input id="search-input" type="search" placeholder="輸入關鍵字…" autocomplete="off">
+      <button id="search-clear" type="button" class="btn btn-quiet" hidden>清除</button>
+    </div>
+    <div id="search-results" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="calendar-section" aria-label="月曆">
+    <div class="calendar-head">
+      <button id="cal-prev" type="button" class="btn btn-quiet" aria-label="上個月">‹ 上個月</button>
+      <h2 id="cal-title" class="panel-title"></h2>
+      <button id="cal-next" type="button" class="btn btn-quiet" aria-label="下個月">下個月 ›</button>
+    </div>
+    <div class="calendar-week" aria-hidden="true">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="月曆日期"></div>
+    <p class="hint">點過去的日期，可以在月曆下方補寫或修改那一天。</p>
+    <div id="past-editor"></div>
+  </section>
+
+  <section aria-label="歷史紀錄">
+    <h2 class="panel-title history-title">歷史紀錄</h2>
+    <div id="history"></div>
+  </section>
+
+  <footer class="panel footer">
+    <h2 class="panel-title">安裝與備份</h2>
+    <p class="hint">你的日記只存在這支手機的瀏覽器裡，沒有帳號、不會上傳。清除瀏覽器資料會刪掉日記，建議偶爾匯出備份。</p>
+    <div class="footer-actions">
+      <button id="install-btn" type="button" class="btn" hidden>安裝到主畫面</button>
+      <button id="export-btn" type="button" class="btn btn-quiet">匯出備份</button>
+      <label class="btn btn-quiet file-label" for="import-input">匯入備份</label>
+      <input id="import-input" type="file" accept="application/json,.json" hidden>
+    </div>
+    <details class="install-help">
+      <summary>怎麼加到手機主畫面？</summary>
+      <p><strong>Android（Chrome）：</strong>點瀏覽器右上角「⋮」→「安裝應用程式」或「加到主畫面」。</p>
+      <p><strong>iPhone（Safari）：</strong>點下方「分享」按鈕 →「加入主畫面」。</p>
+      <p>加好之後，點主畫面的圖示就能打開，離線也可以寫。</p>
+    </details>
+    <p id="footer-status" class="hint" aria-live="polite"></p>
+  </footer>
+</main>
+
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="照片放大檢視">
+  <button id="lightbox-close" type="button" class="lightbox-close" aria-label="關閉照片">✕</button>
+  <img id="lightbox-img" alt="日記照片放大檢視">
+</div>
+
+<script src="quotes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
