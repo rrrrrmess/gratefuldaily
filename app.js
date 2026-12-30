@@ -113,7 +113,7 @@ async function saveDayRecord(rec) {
     await dbTx('readwrite', (store) => reqToPromise(store.delete(rec.date)));
     state.days.delete(rec.date);
   } else {
-    const clean = normalizeRecord({ ...rec, updatedAt: new Date().toISOString() });
+    const clean = normalizeRecord({ ...rec, quote: rec.quote || quoteForDate(rec.date), updatedAt: new Date().toISOString() });
     await dbTx('readwrite', (store) => reqToPromise(store.put(clean)));
     state.days.set(clean.date, clean);
   }
@@ -128,11 +128,14 @@ function normalizeRecord(r) {
     items: items.map((t) => (typeof t === 'string' ? t : '')),
     note: typeof r.note === 'string' ? r.note : '',
     photo: typeof r.photo === 'string' && r.photo.startsWith('data:image/') ? r.photo : null,
+    quote: (r.quote && typeof r.quote.text === 'string' && typeof r.quote.author === 'string')
+      ? { text: r.quote.text, author: r.quote.author, source: r.quote.source || '', original: r.quote.original || '' }
+      : null,
     updatedAt: r.updatedAt || null
   };
 }
 function emptyRecord(date) {
-  return { date, mood: null, weather: null, items: ['', '', ''], note: '', photo: null, updatedAt: null };
+  return { date, mood: null, weather: null, items: ['', '', ''], note: '', photo: null, quote: null, updatedAt: null };
 }
 
 const state = {
@@ -369,6 +372,14 @@ function gratitudeList(record, editable, onChange) {
   return list;
 }
 
+function quoteElement(quote) {
+  const box = el('div', 'daily-quote');
+  if (quote.original) box.append(el('span', 'quote-original', quote.original));
+  box.append(el('span', 'quote-translation', quote.text));
+  box.append(el('span', 'quote-source', `— ${quote.author}${quote.source ? `・${quote.source}` : ''}`));
+  return box;
+}
+
 /* ---------- 編輯器（全頁只有這一處可以編輯） ---------- */
 function buildEditor(date, { isToday }) {
   const saved = state.days.get(date);
@@ -376,16 +387,7 @@ function buildEditor(date, { isToday }) {
   const card = el('article', 'card');
   const { m, d } = parseDateStr(date);
 
-  let subtitle = null;
-  if (isToday) {
-    const quote = quoteForDate(date);
-    subtitle = el('div', 'daily-quote');
-    if (quote.original) subtitle.append(el('span', 'quote-original', quote.original));
-    subtitle.append(el('span', 'quote-translation', quote.text));
-    subtitle.append(el('span', 'quote-source', `— ${quote.author}${quote.source ? `・${quote.source}` : ''}`));
-  } else {
-    subtitle = el('p', 'card-subtitle', "Things I'm grateful for");
-  }
+  const subtitle = quoteElement(record.quote || quoteForDate(date));
   card.append(cardHeader(date, isToday ? '今日感謝' : `${m}月${d}日感謝`, subtitle));
 
   if (!isToday) {
@@ -487,6 +489,7 @@ function closePastEditor() {
   state.selectedDate = null;
   document.getElementById('past-editor').replaceChildren();
   renderCalendar();
+  renderHistory();
 }
 
 function openDayEditor(date, scroll) {
@@ -502,6 +505,7 @@ function openDayEditor(date, scroll) {
   renderCalendar();
   const holder = document.getElementById('past-editor');
   holder.replaceChildren(buildEditor(date, { isToday: false }));
+  renderHistory();
   if (scroll) holder.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -510,19 +514,20 @@ function renderHistory() {
   const holder = document.getElementById('history');
   holder.replaceChildren();
   const dates = [...state.days.values()]
-    .filter(isRecordContent)
+    .filter((r) => isRecordContent(r) && r.date !== state.selectedDate)
     .map((r) => r.date)
     .sort()
     .reverse();
   if (dates.length === 0) {
-    holder.append(el('p', 'history-empty', '還沒有紀錄。從今天的第一件小事開始吧。'));
+    const anyRecord = [...state.days.values()].some(isRecordContent);
+    holder.append(el('p', 'history-empty', anyRecord ? '這天的紀錄正在上方開啟。' : '還沒有紀錄。從今天的第一件小事開始吧。'));
     return;
   }
   for (const date of dates) {
     const record = state.days.get(date);
     const { m, d } = parseDateStr(date);
     const card = el('article', 'card');
-    card.append(cardHeader(date, `${m}月${d}日感謝`, el('p', 'card-subtitle', "Things I'm grateful for")));
+    card.append(cardHeader(date, `${m}月${d}日感謝`, quoteElement(record.quote || quoteForDate(date))));
     card.append(moodWeatherBand(record, false, () => {}));
     card.append(gratitudeList(record, false, () => {}));
     card.append(notePhotoArea(record, false, () => {}));
