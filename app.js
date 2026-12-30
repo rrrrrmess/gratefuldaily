@@ -763,7 +763,14 @@ async function init() {
   }, 60000);
 
   if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
     navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
         if (!worker) return;
