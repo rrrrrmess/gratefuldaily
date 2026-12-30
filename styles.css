@@ -156,6 +156,11 @@ mark{background:#f3dd9a;color:inherit;padding:0 1px;border-radius:3px}
 }
 
 /* ---- footer ---- */
+.footer-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+.footer-details>summary::-webkit-details-marker{display:none}
+.footer-details>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-size:.9rem}
+.footer-details[open]>summary::after{content:'▴'}
+.footer-summary{margin:0}
 .footer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .install-help{margin-top:14px}
 .install-help summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-dark)}

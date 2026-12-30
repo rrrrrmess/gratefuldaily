@@ -1,6 +1,6 @@
 /* 感謝日記 PWA service worker
    只快取 app 本體（HTML/CSS/JS/圖示），日記資料存在 IndexedDB，不經過這裡。 */
-const CACHE = 'gratitude-diary-v1';
+const CACHE = 'gratitude-diary-v2';
 const SHELL = [
   './',
   './index.html',

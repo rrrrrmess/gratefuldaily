@@ -655,6 +655,28 @@ async function importBackup(file) {
 
 /* ---------- 安裝提示 ---------- */
 let deferredInstallPrompt = null;
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function applyInstalledState() {
+  const details = document.getElementById('footer-details');
+  const summary = document.getElementById('footer-summary');
+  const help = document.querySelector('.install-help');
+  if (isStandalone()) {
+    // 已安裝到主畫面：隱藏安裝說明，區塊收合，只留備份
+    document.getElementById('install-btn').hidden = true;
+    if (help) help.hidden = true;
+    if (summary) summary.textContent = '備份';
+    if (details) details.open = false;
+  } else if (details) {
+    // 還沒安裝：預設展開，方便第一次使用的人安裝；可手動收合
+    details.open = true;
+  }
+}
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  applyInstalledState();
+});
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -675,6 +697,7 @@ async function init() {
   renderToday();
   renderCalendar();
   renderHistory();
+  applyInstalledState();
 
   document.getElementById('cal-prev').addEventListener('click', () => {
     state.calMonth -= 1;
